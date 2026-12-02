@@ -3,83 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clay Agency | Websites e Google Meu Negócio</title>
+    <title>CODEX | Agência de Marketing Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --clay-bg: #f0f2f5;
-            --clay-shadow: 8px 8px 16px #cacaca, -8px -8px 16px #ffffff;
-            --clay-shadow-inset: inset 4px 4px 8px #cacaca, inset -4px -4px 8px #ffffff;
-            --clay-shadow-inset-reverse: inset 4px 4px 8px #ffffff, inset -4px -4px 8px #cacaca;
-            --clay-radius: 24px;
+            --bg: #0a0a0a;
+            --clay-bg: #141414;
+            --clay-light: #1e1e1e;
+            --clay-dark: #000000;
+            --green: #00ff41;
+            --green-dim: #00cc33;
+            --text: #ffffff;
         }
+
+        * { box-sizing: border-box; }
 
         body {
-            background-color: var(--clay-bg);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #4a4a4a;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            overflow-x: hidden;
+            margin: 0;
         }
 
-        .clay-bg {
-            background-color: var(--clay-bg);
+        /* Matrix Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.25;
+            pointer-events: none;
         }
 
+        /* Claymorphism Escuro */
         .clay-card {
             background: var(--clay-bg);
-            border-radius: var(--clay-radius);
-            box-shadow: var(--clay-shadow);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 
+                16px 16px 32px var(--clay-dark),
+                -16px -16px 32px var(--clay-light);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .clay-card:hover {
-            box-shadow: var(--clay-shadow-inset);
-            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(0, 255, 65, 0.4);
+            box-shadow: 
+                12px 12px 24px var(--clay-dark),
+                -12px -12px 24px var(--clay-light),
+                0 0 20px rgba(0, 255, 65, 0.15);
+            transform: translateY(-10px);
         }
 
         .clay-btn {
             background: var(--clay-bg);
-            border-radius: var(--clay-radius);
-            box-shadow: var(--clay-shadow);
-            border: none;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 
+                8px 8px 16px var(--clay-dark),
+                -8px -8px 16px var(--clay-light);
+            color: var(--text);
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             cursor: pointer;
-            font-weight: 600;
-        }
-
-        .clay-btn:active {
-            box-shadow: var(--clay-shadow-inset-reverse);
-            transform: translateY(2px);
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
 
         .clay-btn:hover {
-            transform: translateY(-4px) scale(1.03);
-            box-shadow: 12px 12px 24px #cacaca, -12px -12px 24px #ffffff;
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 
+                6px 6px 12px var(--clay-dark),
+                -6px -6px 12px var(--clay-light),
+                0 0 15px rgba(0, 255, 65, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .clay-btn:active {
+            box-shadow: inset 6px 6px 12px var(--clay-dark),
+                        inset -6px -6px 12px var(--clay-light);
+            transform: translateY(1px);
         }
 
         .clay-input {
             background: var(--clay-bg);
-            border-radius: var(--clay-radius);
-            box-shadow: var(--clay-shadow-inset);
-            border: none;
-            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            color: var(--text);
+            padding: 1rem 1.25rem;
             transition: all 0.2s;
+            outline: none;
         }
 
         .clay-input:focus {
-            outline: none;
-            box-shadow: var(--clay-shadow);
+            border-color: var(--green);
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.15);
         }
 
-        .tilt-card {
+        .clay-input::placeholder { color: rgba(255,255,255,0.4); }
+
+        .tilt-wrap {
             transform-style: preserve-3d;
-            perspective: 1000px;
+            perspective: 1200px;
         }
 
-        .gradient-text {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .gradient-green {
+            background: linear-gradient(135deg, var(--green) 0%, #006622 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(16px);
+            background: rgba(10, 10, 10, 0.85);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         #hero-3d {
@@ -92,186 +144,136 @@
             overflow: hidden;
         }
 
-        .nav-blur {
-            backdrop-filter: blur(12px);
-            background: rgba(240, 242, 245, 0.8);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 2;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            opacity: 0.15;
         }
     </style>
 </head>
-<body class="clay-bg overflow-x-hidden">
+<body>
 
-    <!-- Canvas 3D Hero -->
-    <div id="hero-3d"></div>
+    <!-- Matrix Background -->
+    <canvas id="matrix-canvas"></canvas>
 
     <!-- Navegação -->
-    <nav class="fixed top-0 w-full z-50 nav-blur">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <div class="flex-shrink-0 flex items-center gap-2 clay-btn px-6 py-2 cursor-pointer" onclick="location.href='#home'">
-                    <div class="w-8 h-8 rounded-full" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
-                    <span class="font-bold text-xl tracking-tight">CLAY<span class="gradient-text">AGENCY</span></span>
+    <nav class="fixed top-0 w-full z-40 nav-blur">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3 clay-btn px-6 py-2 cursor-default select-none" style="user-select:none;">
+                    <div class="w-9 h-9 rounded-2xl" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;"></div>
+                    <span class="text-xl font-black tracking-tighter">CODEX<span class="gradient-green">.DIGITAL</span></span>
                 </div>
 
-                <div class="hidden md:block">
-                    <div class="ml-10 flex items-baseline space-x-8">
-                        <a href="#home" class="hover:text-gray-600 px-3 py-2 rounded-md text-sm font-medium transition">Início</a>
-                        <a href="#services" class="hover:text-gray-600 px-3 py-2 rounded-md text-sm font-medium transition">Serviços</a>
-                        <a href="#portfolio" class="hover:text-gray-600 px-3 py-2 rounded-md text-sm font-medium transition">Portfolio</a>
-                        <a href="#about" class="hover:text-gray-600 px-3 py-2 rounded-md text-sm font-medium transition">Sobre</a>
-                        <a href="#contact" class="clay-btn px-6 py-2 text-sm font-medium">Orçamento</a>
-                    </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="hover:text-green-400 transition text-sm font-medium">Início</a>
+                    <a href="#services" class="hover:text-green-400 transition text-sm font-medium">Serviços</a>
+                    <a href="#portfolio" class="hover:text-green-400 transition text-sm font-medium">Portfolio</a>
+                    <a href="#about" class="hover:text-green-400 transition text-sm font-medium">Sobre</a>
+                    <a href="#contact" class="clay-btn px-6 py-2 text-sm">Fale com a CODEX</a>
                 </div>
 
-                <div class="-mr-2 flex md:hidden">
-                    <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none">
-                        <span class="sr-only">Abrir menu principal</span>
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                <div class="md:hidden flex items-center">
+                    <button class="text-green-400 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 pb-20 px-4 overflow-hidden">
+    <!-- Hero -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 pb-20 px-6 overflow-hidden">
+        <div id="hero-3d"></div>
+
         <div class="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-                <div class="clay-card inline-block px-6 py-2 rounded-full text-sm font-semibold mb-6" style="box-shadow: var(--clay-shadow-inset);">
+            <div class="reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full clay-card mb-6 text-xs font-bold tracking-widest text-green-400 uppercase border border-green-900/30">
                     Agência de Marketing Digital
                 </div>
-                <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6 text-gray-800">
-                    Criamos presença<br>
-                    <span class="gradient-text">digital que converte.</span>
+                <h1 class="text-5xl md:text-7xl font-black leading-none mb-6 tracking-tight">
+                    CODEX.<br>
+                    <span class="gradient-green">Sistemas Digitais</span>
                 </h1>
-                <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-lg leading-relaxed">
-                    Especialistas em criação de websites modernos e otimização do Google Meu Negócio. Design claymorphico, 3D imersivo e foco total em resultados.
+                <p class="text-lg md:text-xl text-gray-400 mb-8 max-w-lg leading-relaxed">
+                    Desenvolvemos websites de alto desempenho e otimizamos seu <span class="text-white font-semibold">Google Meu Negócio</span>. Design tecnológico, identidade visual claymorphism e estratégia focada em conversão.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4">
-                    <a href="#services" class="clay-btn px-8 py-4 text-center">Conheça nossos serviços</a>
-                    <a href="#contact" class="clay-btn px-8 py-4 text-center" style="box-shadow: var(--clay-shadow-inset-reverse);">Fale com um especialista</a>
+                    <a href="#services" class="clay-btn px-8 py-4 text-center w-full sm:w-auto">Nossos Serviços</a>
+                    <a href="#contact" class="clay-btn px-8 py-4 text-center w-full sm:w-auto" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1e1e1e; border-color: var(--green); color: var(--green);">Orçamento Grátis</a>
                 </div>
             </div>
-            <div class="relative hidden lg:block h-[500px] w-[500px] flex items-center justify-center" id="clay-sphere-container"></div>
+
+            <div class="relative hidden lg:block w-full max-w-md mx-auto reveal" style="animation-delay: 0.2s;">
+                <!-- Canvas 3D do Computador será injetado aqui via JS -->
+            </div>
         </div>
 
-        <!-- Elementos flutuantes decorativos -->
-        <div class="absolute top-20 left-10 w-32 h-32 rounded-full clay-card animate-pulse" style="animation-delay: 0s"></div>
-        <div class="absolute top-1/4 right-20 w-48 h-48 rounded-2xl clay-card animate-pulse" style="animation-delay: 1s"></div>
-        <div class="absolute bottom-20 left-1/3 w-40 h-40 rounded-full clay-card animate-pulse" style="animation-delay: 2s"></div>
+        <!-- Efeito scanline sutil -->
+        <div class="scanline absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(0,255,65,0.03),transparent)] pointer-events-none"></div>
     </section>
 
     <!-- Serviços -->
-    <section id="services" class="py-24 px-4">
+    <section id="services" class="py-24 px-6">
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-16 reveal">
-                <h2 class="text-4xl md:text-5xl font-bold mb-4">Nossos Serviços</h2>
-                <p class="text-gray-600 text-lg">Tudo que seu negócio precisa para crescer online</p>
+                <span class="text-green-400 text-xs font-bold tracking-widest uppercase mb-2 block">Especialidades</span>
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Ferramentas CODEX</h2>
+                <p class="text-gray-400 text-lg">Presença digital completa para dominar o mercado local.</p>
             </div>
 
             <div class="grid md:grid-cols-3 gap-8">
                 <!-- Website -->
-                <div class="clay-card p-8 hover:scale-105 hover:-translate-y-4 transition-all duration-500 tilt-card reveal group">
-                    <div class="w-16 h-16 rounded-2xl clay-card flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform duration-500" style="box-shadow: var(--clay-shadow-inset);">
-                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
-                        </svg>
+                <div class="tilt-wrap">
+                    <div class="clay-card p-8 group h-full flex flex-col reveal">
+                        <div class="w-14 h-14 rounded-2xl clay-card flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Criação de Websites</h3>
+                        <p class="text-gray-400 mb-6 flex-1">Sites rápidos, responsivos e otimizados para SEO. Arquitetura de conversão com interface tecnológica.</p>
+                        <ul class="space-y-3 text-sm text-gray-500 mb-8">
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Layout exclusivo</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Hospedagem e domínio</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Otimização mobile</li>
+                        </ul>
+                        <a href="#" class="clay-btn w-full py-3 text-sm mt-auto">Solicitar projeto</a>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Criação de Websites</h3>
-                    <p class="text-gray-600 mb-6">Sites rápidos, responsivos e otimizados para SEO. Design moderno com foco em experiência do usuário e conversão.</p>
-                    <ul class="space-y-3 text-sm text-gray-500 mb-8">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Hospedagem e domínio</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Layout exclusivo</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Otimização mobile</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Integração redes sociais</li>
-                    </ul>
-                    <a href="#" class="clay-btn w-full py-3 text-sm">Solicitar orçamento</a>
                 </div>
 
                 <!-- Google Meu Negócio -->
-                <div class="clay-card p-8 hover:scale-105 hover:-translate-y-4 transition-all duration-500 tilt-card reveal group">
-                    <div class="w-16 h-16 rounded-2xl clay-card flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform duration-500" style="box-shadow: var(--clay-shadow-inset);">
-                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
+                <div class="tilt-wrap">
+                    <div class="clay-card p-8 group h-full flex flex-col reveal" style="animation-delay: 0.1s;">
+                        <div class="w-14 h-14 rounded-2xl clay-card flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Google Meu Negócio</h3>
+                        <p class="text-gray-400 mb-6 flex-1">Apareça nas primeiras buscas locais. Criamos e otimizamos seu perfil para atrair clientes próximos.</p>
+                        <ul class="space-y-3 text-sm text-gray-500 mb-8">
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Criação e verificação</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> SEO local</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Gerenciamento de avaliações</li>
+                        </ul>
+                        <a href="#" class="clay-btn w-full py-3 text-sm mt-auto">Solicitar projeto</a>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Google Meu Negócio</h3>
-                    <p class="text-gray-600 mb-6">Apareça nas buscas locais do Google. Criamos e otimizamos seu perfil para atrair mais clientes próximos a você.</p>
-                    <ul class="space-y-3 text-sm text-gray-500 mb-8">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Criação do perfil</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Otimização SEO local</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Gerenciamento de avaliações</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Fotos e postagens</li>
-                    </ul>
-                    <a href="#" class="clay-btn w-full py-3 text-sm">Solicitar orçamento</a>
                 </div>
 
                 <!-- Tráfego Pago -->
-                <div class="clay-card p-8 hover:scale-105 hover:-translate-y-4 transition-all duration-500 tilt-card reveal group">
-                    <div class="w-16 h-16 rounded-2xl clay-card flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform duration-500" style="box-shadow: var(--clay-shadow-inset);">
-                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Gestão de Tráfego</h3>
-                    <p class="text-gray-600 mb-6">Anúncios no Google Ads e Meta Ads para levar seu negócio ao topo dos resultados e aumentar vendas.</p>
-                    <ul class="space-y-3 text-sm text-gray-500 mb-8">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Google Ads</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Instagram/Facebook Ads</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> Relatórios mensais</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full clay-card"></span> A/B testing</li>
-                    </ul>
-                    <a href="#" class="clay-btn w-full py-3 text-sm">Solicitar orçamento</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Portfolio -->
-    <section id="portfolio" class="py-24 px-4 clay-bg">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-16 reveal">
-                <h2 class="text-4xl md:text-5xl font-bold mb-4">Nossos Trabalhos</h2>
-                <p class="text-gray-600 text-lg">Projetos entregues com excelência</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="clay-card h-64 group relative overflow-hidden rounded-3xl cursor-pointer reveal">
-                    <div class="absolute inset-0 bg-gray-200/50 group-hover:bg-gray-200/80 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span class="clay-btn px-6 py-3 text-sm">Ver projeto</span>
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-24 h-24 rounded-full clay-card" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
-                    </div>
-                </div>
-                <div class="clay-card h-64 group relative overflow-hidden rounded-3xl cursor-pointer reveal">
-                    <div class="absolute inset-0 bg-gray-200/50 group-hover:bg-gray-200/80 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span class="clay-btn px-6 py-3 text-sm">Ver projeto</span>
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-24 h-24 rounded-2xl clay-card" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
-                    </div>
-                </div>
-                <div class="clay-card h-64 group relative overflow-hidden rounded-3xl cursor-pointer reveal">
-                    <div class="absolute inset-0 bg-gray-200/50 group-hover:bg-gray-200/80 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span class="clay-btn px-6 py-3 text-sm">Ver projeto</span>
-                    </div>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-24 h-24 rounded-full clay-card" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
+                <div class="tilt-wrap">
+                    <div class="clay-card p-8 group h-full flex flex-col reveal" style="animation-delay: 0.2s;">
+                        <div class="w-14 h-14 rounded-2xl clay-card flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Gestão de Tráfego</h3>
+                        <p class="text-gray-400 mb-6 flex-1">Anúncios no Google Ads e Meta Ads para escalar vendas e leads com retorno previsível.</p>
+                        <ul class="space-y-3 text-sm text-gray-500 mb-8">
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Google Ads</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Meta Ads</li>
+                            <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span> Relatórios mensais</li>
+                        </ul>
+                        <a href="#" class="clay-btn w-full py-3 text-sm mt-auto">Solicitar projeto</a>
                     </div>
                 </div>
             </div>
@@ -279,34 +281,34 @@
     </section>
 
     <!-- Sobre -->
-    <section id="about" class="py-24 px-4">
+    <section id="about" class="py-24 px-6">
         <div class="max-w-7xl mx-auto">
-            <div class="clay-card p-8 md:p-16 rounded-[40px] flex flex-col md:flex-row items-center gap-12 reveal">
+            <div class="clay-card p-8 md:p-12 rounded-[40px] flex flex-col md:flex-row items-center gap-12 reveal">
                 <div class="md:w-1/2">
-                    <div class="w-40 h-40 rounded-3xl clay-card mx-auto mb-6" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
-                    <h2 class="text-3xl font-bold mb-4">Por que escolher a Clay Agency?</h2>
-                    <p class="text-gray-600 leading-relaxed">
-                        Unimos design claymorphico com tecnologia moderna para criar experiências digitais que geram resultados reais. Seu negócio merece destaque no Google e na internet.
+                    <div class="w-48 h-48 rounded-[40px] clay-card mx-auto md:mx-0 mb-6" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1e1e1e;"></div>
+                    <h2 class="text-3xl font-bold mb-4">Por que a CODEX?</h2>
+                    <p class="text-gray-400 leading-relaxed">
+                        Unimos tecnologia Matrix com design claymorphico para entregar resultados reais. Seu negócio ganha destaque no Google e na internet com desempenho de sistema.
                     </p>
                 </div>
                 <div class="md:w-1/2 space-y-6">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full clay-card flex items-center justify-center" style="box-shadow: var(--clay-shadow-inset-reverse);">
-                            <span class="text-xs font-bold">✓</span>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <span class="text-xs font-bold text-green-400">⚡</span>
                         </div>
-                        <span>Entrega pontual e compromisso com prazos</span>
+                        <span class="text-gray-300">Entrega pontual e suporte direto</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full clay-card flex items-center justify-center" style="box-shadow: var(--clay-shadow-inset-reverse);">
-                            <span class="text-xs font-bold">✓</span>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <span class="text-xs font-bold text-green-400">🎯</span>
                         </div>
-                        <span>Foco em conversão e retorno sobre investimento</span>
+                        <span class="text-gray-300">Foco em conversão e ROI</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full clay-card flex items-center justify-center" style="box-shadow: var(--clay-shadow-inset-reverse);">
-                            <span class="text-xs font-bold">✓</span>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                            <span class="text-xs font-bold text-green-400">🔐</span>
                         </div>
-                        <span>Suporte dedicado após a entrega</span>
+                        <span class="text-gray-300">Segurança e desempenho</span>
                     </div>
                 </div>
             </div>
@@ -314,111 +316,209 @@
     </section>
 
     <!-- Contato -->
-    <section id="contact" class="py-24 px-4">
-        <div class="max-w-4xl mx-auto">
-            <div class="clay-card p-8 md:p-12 rounded-[40px] shadow-[var(--clay-shadow)] reveal">
+    <section id="contact" class="py-24 px-6">
+        <div class="max-w-3xl mx-auto">
+            <div class="clay-card p-8 md:p-12 rounded-[40px] reveal">
                 <div class="text-center mb-10">
-                    <h2 class="text-3xl font-bold mb-4">Entre em contato</h2>
-                    <p class="text-gray-600">Pronto para levar seu negócio para o próximo nível?</p>
+                    <h2 class="text-3xl font-bold mb-4">Inicie seu projeto</h2>
+                    <p class="text-gray-400">Envie uma mensagem para a equipe CODEX.</p>
                 </div>
-                <form class="grid md:grid-cols-2 gap-6" onsubmit="event.preventDefault(); alert('Obrigado! Sua mensagem foi enviada (simulação).');">
-                    <div class="clay-card p-4" style="box-shadow: var(--clay-shadow-inset);">
-                        <label class="block text-sm font-medium text-gray-600 mb-2">Nome completo</label>
+                <form class="grid md:grid-cols-2 gap-6" onsubmit="event.preventDefault(); alert('Mensagem enviada com sucesso! A CODEX entrará em contato em breve.');">
+                    <div class="clay-card p-4" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                        <label class="block text-xs font-bold text-green-400 uppercase mb-2 tracking-wider">Nome</label>
                         <input type="text" class="clay-input w-full" placeholder="Seu nome">
                     </div>
-                    <div class="clay-card p-4" style="box-shadow: var(--clay-shadow-inset);">
-                        <label class="block text-sm font-medium text-gray-600 mb-2">E-mail</label>
+                    <div class="clay-card p-4" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                        <label class="block text-xs font-bold text-green-400 uppercase mb-2 tracking-wider">E-mail</label>
                         <input type="email" class="clay-input w-full" placeholder="seu@email.com">
                     </div>
-                    <div class="clay-card p-4 md:col-span-2" style="box-shadow: var(--clay-shadow-inset);">
-                        <label class="block text-sm font-medium text-gray-600 mb-2">Serviço de interesse</label>
+                    <div class="clay-card p-4 md:col-span-2" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                        <label class="block text-xs font-bold text-green-400 uppercase mb-2 tracking-wider">Serviço</label>
                         <select class="clay-input w-full">
                             <option>Criação de Website</option>
                             <option>Google Meu Negócio</option>
                             <option>Gestão de Tráfego</option>
-                            <option>Pacote completo</option>
+                            <option>Pacote Completo CODEX</option>
                         </select>
                     </div>
-                    <div class="clay-card p-4 md:col-span-2" style="box-shadow: var(--clay-shadow-inset);">
-                        <label class="block text-sm font-medium text-gray-600 mb-2">Mensagem</label>
-                        <textarea class="clay-input w-full h-32" placeholder="Conte um pouco sobre seu projeto..."></textarea>
+                    <div class="clay-card p-4 md:col-span-2" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                        <label class="block text-xs font-bold text-green-400 uppercase mb-2 tracking-wider">Mensagem</label>
+                        <textarea class="clay-input w-full h-32" placeholder="Conte sobre seu negócio..."></textarea>
                     </div>
-                    <button type="submit" class="clay-btn md:col-span-2 py-4 text-lg font-bold">Enviar mensagem</button>
+                    <button type="submit" class="clay-btn md:col-span-2 py-4 text-lg font-bold mt-2">Enviar para CODEX</button>
                 </form>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="py-12 px-4 border-t border-white/50">
+    <footer class="py-12 px-6 border-t border-white/5 bg-black/50">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full" style="box-shadow: var(--clay-shadow-inset-reverse);"></div>
-                <span class="font-bold text-lg">CLAY<span class="gradient-text">AGENCY</span></span>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-2xl" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;"></div>
+                <span class="font-black text-lg tracking-tighter">CODEX<span class="gradient-green">.DIGITAL</span></span>
             </div>
-            <p class="text-gray-500 text-sm">© 2026 Clay Agency. Todos os direitos reservados.</p>
-            <div class="flex gap-4">
-                <a href="#" class="clay-card w-10 h-10 flex items-center justify-center rounded-full transition-transform hover:scale-110" style="box-shadow: var(--clay-shadow-inset);">
-                    <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.699 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
-                    </svg>
+            <p class="text-gray-500 text-sm">© 2026 CODEX Digital. Todos os direitos reservados.</p>
+            <div class="flex gap-5">
+                <a href="#" class="clay-card w-10 h-10 flex items-center justify-center rounded-full hover:border-green-400 transition-colors" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                    <svg class="w-5 h-5 text-gray-400 hover:text-green-400 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.699 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
                 </a>
-                <a href="#" class="clay-card w-10 h-10 flex items-center justify-center rounded-full transition-transform hover:scale-110" style="box-shadow: var(--clay-shadow-inset);">
-                    <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8.29 20.251c7.297 0 11.264-6.014 12.283-8.373 4.305-4.556 4.524-11.131.121-15.834-4.074-4.413-10.199-4.279-14.406-.018C3.458 7.257 0 12.487 0 17.023 0 18.54 1.095 20 3.032 20c1.118 0 2.04-.635 2.491-1.451.696-1.263 1.062-2.745.769-4.186-.507-2.502-2.375-3.272-4.397-3.272-2.818 0-4.344 2.362-4.344 5.247 0 1.181.583 2.286 1.384 3.267C2.04 21.621 3.52 22 5.203 22c2.177 0 4.087-1.132 4.867-2.47 1.074-1.842 2.22-2.999 3.254-3.429-.364-.454-.83-.73-1.307-.863-.739-.21-1.548-.133-2.205.28-.938.59-.634 1.761.565 2.612.494.352.933.335 1.184.105.703-.635.943-1.418.686-2.138-.348-.963-1.19-1.472-2.322-1.472-1.136 0-1.617.776-1.282 1.847.466 1.47 1.808 2.424 3.324 2.424 2.09 0 3.472-1.449 3.913-3.248.231-.747.277-1.361.219-1.733-.272-1.532-1.388-2.67-3.076-2.67-2.235 0-3.282 1.33-3.282 3.094 0 .572.266 1.253.808 1.746 1.01.931 2.313 1.183 2.946 1.125.51-.048.82-.422.807-.936-.01-.414-.318-.752-.837-.885-.749-.19-1.31-.53-1.573-.926-.96-1.448-.365-3.355 1.066-3.868 1.29-.46 2.999.298 3.604 1.223 0 0 1.26-.379 2.323-.575.977-.182 1.794-.459 2.28-.647.244-.093.38-.292.348-.595-.056-.54-.196-1.145-.651-1.557-.735-.664-1.573-1.072-2.552-1.072-2.017 0-3.148 1.719-3.148 3.936 0 .697.228 1.485.727 2.129-.651-.098-1.263-.297-1.694-.627-.141-.108-.237-.25-.237-.408 0-.392.252-.763.763-.855.072-.013.148-.017.224-.025.25-.029.49-.066.737-.129.339-.086.58-.254.743-.475.325-.44.53-.932.61-1.446.038-.243.062-.489.062-.74 0-1.206-.612-2.281-1.614-2.918-.436-.279-.87-.571-1.239-.885-.176-.15-.303-.321-.37-.503-.131-.358-.043-.777.249-1.053.282-.265.63-.398 1.017-.398.44 0 .785.358.785.8 0 .296-.123.602-.426.828-.256.192-.567.288-.887.288-.465 0-.784-.24-.907-.586-.137-.385-.09-.767.148-1.05.286-.341.697-.511 1.176-.511.435 0 .836.232.99.574.253.56-.052 1.195-.743 1.584-.47.266-.911.556-1.318.889-.149.121-.248.28-.297.449-.079.276-.079.598 0 .905.063.244.207.466.411.634.123.101.25.192.379.287.08.06.166.105.251.154.268.157.57.277.878.384.194.067.394.095.595.102.42.016.835-.088 1.228-.334l-.001-.001c.121-.077.229-.175.339-.276.03-.029.054-.064.081-.096.218-.252.438-.506.644-.772.117-.151.219-.316.31-.49.149-.286.28-.59.376-.906.045-.149.071-.3.071-.456 0-.468-.186-.886-.543-1.194-.22-.19-.448-.36-.692-.498-.049-.028-.097-.06-.146-.089-.379-.228-.782-.418-1.206-.561-.126-.043-.25-.091-.373-.14-.512-.204-1.034-.356-1.58-.422-.19-.023-.379-.043-.57-.043-.397 0-.795.03-1.189.08-.157.02-.313.048-.469.075-.439.077-.884.151-1.328.262-.288.071-.572.154-.855.248-.157.052-.312.113-.467.177-.134.057-.267.12-.398.184-.383.189-.763.41-1.142.641-.148.088-.294.182-.437.28-.143.098-.278.208-.413.321-.341.288-.677.59-.999.92-.074.076-.148.147-.219.227-.293.327-.571.68-.826 1.06-.108.161-.203.335-.295.514-.126.24-.232.498-.305.771-.032.121-.05.245-.05.37 0 .449.326.848.826 1.064.071.03.143.053.215.081.384.151.79.262 1.205.34.151.028.299.067.45.099.379.082.755.163 1.134.229.178.03.356.061.535.086.278.04.557.063.835.084.245.018.49.033.736.033.335 0 .669-.021 1.002-.065.183-.024.363-.062.545-.098.298-.059.59-.138.884-.232.181-.058.36-.127.539-.198.287-.114.567-.247.843-.391.189-.099.376-.203.562-.318.135-.082.266-.172.399-.263.267-.181.527-.382.782-.594.124-.104.244-.217.365-.33.163-.152.318-.317.47-.488.139-.156.27-.324.401-.498.099-.133.192-.275.286-.416.129-.192.25-.395.366-.602.061-.107.115-.221.171-.332.11-.216.209-.444.302-.676.033-.085.061-.174.091-.261.142-.418.266-.855.376-1.304.057-.234.101-.475.144-.717.025-.14.044-.282.064-.425.034-.239.057-.482.057-.73 0-.588-.194-1.07-.574-1.406-.28-.25-.59-.443-.926-.579-.086-.035-.169-.078-.256-.114-.556-.234-1.138-.392-1.747-.458-.122-.013-.245-.02-.367-.03-.506-.041-1.013-.066-1.52-.066-.837 0-1.671.055-2.504.162-.282.036-.561.085-.842.132-.177.03-.354.055-.531.089-.149.029-.297.066-.445.1-.341.079-.68.174-1.017.28-.189.058-.376.124-.562.19-.151.053-.3.109-.45.169-.218.085-.433.181-.647.28-.142.067-.282.138-.422.212-.307.164-.608.346-.905.541-.078.05-.156.096-.233.148-.321.218-.635.457-.939.706-.132.107-.262.222-.389.338-.157.145-.307.3-.453.456-.124.133-.241.275-.358.419-.177.218-.341.45-.496.69-.071.11-.133.227-.199.342-.108.186-.207.381-.299.581-.048.104-.089.212-.132.32-.199.5-.366 1.02-.476 1.557-.034.167-.063.338-.09.508-.054.344-.093.692-.093 1.05 0 .42.091.825.269 1.206.09.193.193.376.31.553.086.131.168.268.26.394.158.217.328.421.508.617.086.094.168.193.258.284.253.255.52.487.804.707.165.128.327.264.498.384.186.132.378.254.57.372.154.095.306.201.464.289.267.15.547.274.828.398.146.065.29.137.437.195.292.116.589.216.89.304.138.041.275.089.414.124.293.073.59.125.888.169.152.022.304.044.457.061.304.035.608.061.915.075.238.012.475.02.713.021.359 0 .716-.018 1.072-.056.173-.019.346-.048.518-.077.324-.054.646-.123.965-.212.128-.036.255-.08.383-.123.324-.109.644-.23.958-.37.132-.06.263-.123.394-.188.243-.121.485-.252.721-.397.138-.085.273-.176.409-.269.316-.215.624-.454.922-.714.113-.098.223-.204.332-.309.248-.236.49-.488.722-.758.082-.095.159-.195.239-.292.25-.302.49-.619.718-.956.094-.141.182-.288.27-.435.16-.267.309-.548.446-.837.062-.13.12-.265.178-.397.107-.247.202-.504.294-.766.045-.127.084-.257.125-.387.121-.389.22-.79.299-1.201.039-.201.066-.406.09-.614.036-.307.053-.618.053-.932 0-.467-.095-.917-.283-1.338-.172-.384-.37-.735-.595-1.056-.122-.174-.236-.356-.36-.539-.211-.309-.417-.627-.646-.923-.119-.151-.23-.312-.344-.47-.225-.311-.455-.616-.701-.901-.074-.085-.143-.176-.215-.263-.26-.32-.51-.657-.747-1.011-.087-.13-.167-.265-.249-.4-.262-.43-.508-.875-.733-1.337-.073-.149-.14-.302-.207-.456-.16-.36-.305-.734-.436-1.115-.055-.157-.097-.317-.144-.477-.131-.445-.238-.904-.33-1.371-.042-.218-.073-.44-.102-.662-.038-.296-.06-.594-.06-.894 0-.526.105-1.03.312-1.507.148-.341.321-.656.519-.957.107-.164.207-.336.319-.502.19-.282.382-.564.589-.829.119-.152.23-.312.344-.47.25-.345.502-.689.77-1.009.098-.117.19-.241.285-.361.275-.35.55-.707.843-1.028.104-.114.203-.235.302-.354.282-.337.564-.681.865-1.045.08-.097.154-.201.231-.301.248-.317.492-.643.756-.982.073-.096.14-.198.21-.296.219-.293.432-.594.666-.905.082-.11.157-.227.235-.341.25-.365.493-.741.757-1.13.059-.088.114-.181.17-.271.195-.312.384-.634.591-.964.08-.127.153-.261.229-.391.206-.351.404-.711.625-1.083.076-.127.147-.26.218-.39.229-.418.446-.848.688-1.293.076-.14.146-.284.218-.427.201-.398.39-.814.602-1.236.081-.162.157-.329.233-.496.197-.435.381-.886.59-1.343.068-.149.131-.301.194-.452.178-.423.344-.861.532-1.307.061-.144.117-.291.174-.437.154-.394.295-.802.46-1.216.055-.137.104-.277.156-.416.173-.456.33-.926.514-1.403.056-.145.107-.293.159-.44.174-.487.329-.988.516-1.504.059-.161.113-.326.167-.488.182-.543.344-1.101.539-1.671.062-.181.118-.365.174-.548.193-.624.363-1.268.57-1.923.067-.212.129-.427.189-.642.205-.727.39-1.474.606-2.239.069-.244.131-.492.193-.741.179-.716.34-1.451.53-2.201.063-.253.12-.509.175-.765.157-.732.294-1.485.464-2.237.056-.242.106-.486.154-.732.137-.696.256-1.407.405-2.117.05-.237.094-.477.137-.717.123-.684.229-1.383.363-2.085.041-.212.075-.427.109-.642.099-.608.18-1.23.272-1.853.028-.186.05-.374.071-.562.074-.658.13-1.331.194-2.001.021-.222.035-.445.048-.669.042-.706.071-1.433.102-2.167.007-.185.008-.371.011-.558.01-.619.01-1.252 0-1.887-.001-.191-.008-.381-.015-.573-.003-.164-.014-.327-.019-.492-.004-.126-.015-.251-.02-.378-.003-.095-.012-.19-.015-.286-.002-.071-.009-.141-.012-.212z"/>
-                    </svg>
+                <a href="#" class="clay-card w-10 h-10 flex items-center justify-center rounded-full hover:border-green-400 transition-colors" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1e1e1e;">
+                    <svg class="w-5 h-5 text-gray-400 hover:text-green-400 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 5.77 2.606 5.77 5.82 0 2.612-1.822 4.279-4.279 4.897.317.097.549-.251.549-.55v-2.213c-2.473.496-2.956-1.016-2.956-1.016-.393-.993-1.063-1.253-1.063-1.253-.815-.545-.651-1.4-.651-1.4-.525-.345.203-.345.203-.345 1.042.154 1.61 1.036 1.61 1.036.842 1.537 2.383 1.145 2.935.834.093-.644.349-1.083.635-1.338-2.223-.248-4.556-1.09-4.556-4.889 0-1.08.373-1.958 1.028-2.646-.097-.26-.42-1.307.101-2.727 0 0 .827-.26 2.727 1.015.792-.212 1.64-.318 2.481-.318.842 0 1.689.106 2.481.318 1.9-1.275 2.727-1.015 2.727-1.015.522 1.42.198 2.467.101 2.727.655.688 1.028 1.566 1.028 2.646 0 3.79-2.333 4.64-4.556 4.889.365.255.684.702.635 1.338v2.213c0 .298.232.647.549.55 2.456-.618 4.279-2.285 4.279-4.897 0-3.214-2.566-5.82-5.77-5.82z"/></svg>
                 </a>
             </div>
         </div>
     </footer>
 
     <script>
-        // --- Three.js: Esfera 3D estilo clay no Hero ---
-        const container = document.getElementById('clay-sphere-container');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(container.clientWidth, container.clientHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
-        container.appendChild(renderer.domElement);
+        // ==========================
+        // EFEITO MATRIX (background)
+        // ==========================
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const mCtx = matrixCanvas.getContext('2d');
 
-        const clayMaterial = new THREE.MeshStandardMaterial({
-            color: 0xe0e0e0,
-            roughness: 0.8,
-            metalness: 0.1,
+        function resizeMatrix() {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeMatrix);
+        resizeMatrix();
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%+-/~{[|`])';
+        const fontSize = 14;
+        const columns = matrixCanvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) drops[i] = 1;
+
+        function drawMatrix() {
+            // rastro suave
+            mCtx.fillStyle = 'rgba(10, 10, 10, 0.08)';
+            mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+            mCtx.fillStyle = '#00ff41';
+            mCtx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                mCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // ==========================
+        // THREE.JS - Computador Clay 3D
+        // ==========================
+        const container3d = document.createElement('div');
+        container3d.id = 'hero-canvas-wrapper';
+        container3d.style.position = 'absolute';
+        container3d.style.top = '0';
+        container3d.style.left = '0';
+        container3d.style.width = '100%';
+        container3d.style.height = '100%';
+        document.getElementById('hero-3d').appendChild(container3d);
+
+        const scene = new THREE.Scene();
+        const aspect = container3d.clientWidth / container3d.clientHeight || 16/9;
+        const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
+        camera.position.set(0, 1, 5);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(container3d.clientWidth, container3d.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container3d.appendChild(renderer.domElement);
+
+        // Luzes
+        const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambient);
+
+        const light1 = new THREE.PointLight(0x00ff41, 1.2, 20);
+        light1.position.set(3, 2, 4);
+        scene.add(light1);
+
+        const light2 = new THREE.PointLight(0xffffff, 0.8, 20);
+        light2.position.set(-3, -1, 4);
+        scene.add(light2);
+
+        // Material Clay Escuro
+        const clayMat = new THREE.MeshStandardMaterial({
+            color: 0x141414,
+            roughness: 0.95,
+            metalness: 0.05,
             flatShading: true
         });
 
-        const geometry = new THREE.IcosahedronGeometry(2, 0);
-        const sphere = new THREE.Mesh(geometry, clayMaterial);
-        scene.add(sphere);
+        const screenMat = new THREE.MeshStandardMaterial({
+            color: 0x000000,
+            emissive: 0x00ff41,
+            emissiveIntensity: 0.6,
+            roughness: 0.3,
+            metalness: 0.1
+        });
 
-        const blobs = [];
-        for (let i = 0; i < 5; i++) {
-            const blobGeo = new THREE.IcosahedronGeometry(Math.random() * 0.8 + 0.3, 0);
-            const blob = new THREE.Mesh(blobGeo, clayMaterial);
-            blob.position.set(
-                (Math.random() - 0.5) * 6,
-                (Math.random() - 0.5) * 6,
-                (Math.random() - 0.5) * 6
-            );
-            scene.add(blob);
-            blobs.push({ mesh: blob, speed: 0.01 + Math.random() * 0.02, offset: Math.random() * Math.PI * 2 });
+        const computerGroup = new THREE.Group();
+        scene.add(computerGroup);
+
+        // Monitor (corpo)
+        const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.18), clayMat);
+        computerGroup.add(monitorBody);
+
+        // Tela
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.05), screenMat);
+        screen.position.z = 0.115;
+        computerGroup.add(screen);
+
+        // Suporte (piscina)
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 12), clayMat);
+        stand.position.y = -0.9;
+        computerGroup.add(stand);
+
+        // Base
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 24), clayMat);
+        base.position.y = -1.25;
+        computerGroup.add(base);
+
+        // Detalhe verde na base (anel)
+        const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.5, 0.02, 8, 24),
+            new THREE.MeshStandardMaterial({ color: 0x00ff41, emissive: 0x00ff41, emissiveIntensity: 0.8 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = -1.19;
+        computerGroup.add(ring);
+
+        // Linhas de scanline na tela (canvas texture simples)
+        const canvasTex = document.createElement('canvas');
+        canvasTex.width = 64;
+        canvasTex.height = 64;
+        const cctx = canvasTex.getContext('2d');
+        cctx.fillStyle = 'rgba(0,0,0,0.9)';
+        cctx.fillRect(0,0,64,64);
+        cctx.strokeStyle = 'rgba(0,255,65,0.15)';
+        cctx.lineWidth = 2;
+        for(let i=0; i<64; i+=4){
+            cctx.beginPath();
+            cctx.moveTo(0,i);
+            cctx.lineTo(64,i);
+            cctx.stroke();
         }
+        const tex = new THREE.CanvasTexture(canvasTex);
+        const scanMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.55, 0.98),
+            new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+        );
+        scanMesh.position.z = 0.12;
+        computerGroup.add(scanMesh);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
+        // Animação de texto matriz na tela (atualiza emissivo sutil)
+        let textTime = 0;
 
-        const pointLight = new THREE.PointLight(0xffffff, 1);
-        pointLight.position.set(5, 5, 5);
-        scene.add(pointLight);
-
-        const pointLight2 = new THREE.PointLight(0xffb3ba, 0.5);
-        pointLight2.position.set(-5, -5, 5);
-        scene.add(pointLight2);
-
-        camera.position.z = 6;
-
+        // Interação mouse
         let mouseX = 0;
         let mouseY = 0;
         window.addEventListener('mousemove', (e) => {
@@ -426,62 +526,58 @@
             mouseY = (e.clientY / window.innerHeight) - 0.5;
         });
 
-        function animate() {
-            requestAnimationFrame(animate);
+        window.addEventListener('resize', () => {
+            const w = container3d.clientWidth;
+            const h = container3d.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
 
-            sphere.rotation.x += 0.005 + mouseY * 0.01;
-            sphere.rotation.y += 0.005 + mouseX * 0.01;
+        function animate3d() {
+            requestAnimationFrame(animate3d);
 
-            const time = Date.now() * 0.001;
-            blobs.forEach((blob) => {
-                blob.mesh.position.x = Math.sin(time * blob.speed + blob.offset) * 3;
-                blob.mesh.position.y = Math.cos(time * blob.speed * 0.8 + blob.offset) * 2;
-                blob.mesh.position.z = Math.sin(time * blob.speed * 0.6 + blob.offset) * 2;
-                blob.mesh.rotation.x += 0.01;
-                blob.mesh.rotation.y += 0.01;
-            });
+            // Rotação automática lenta + reação ao mouse
+            computerGroup.rotation.y += 0.002 + mouseX * 0.02;
+            computerGroup.rotation.x += 0.001 + mouseY * 0.02;
+            computerGroup.position.y = Math.sin(Date.now() * 0.001) * 0.05;
 
-            camera.position.x += (mouseX * 3 - camera.position.x) * 0.05;
-            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
-            camera.lookAt(0, 0, 0);
+            // Pulsar tela
+            const pulse = 0.6 + Math.sin(Date.now() * 0.003) * 0.1;
+            screenMat.emissiveIntensity = pulse;
 
             renderer.render(scene, camera);
         }
-        animate();
+        animate3d();
 
-        window.addEventListener('resize', () => {
-            const width = container.clientWidth;
-            const height = container.clientHeight;
-            camera.aspect = width / height;
-            camera.updateProjectionMatrix();
-            renderer.setSize(width, height);
-        });
-
-        // --- Animação de scroll (reveal) ---
-        const observerOptions = { threshold: 0.1 };
+        // ==========================
+        // Animação Scroll (Reveal)
+        // ==========================
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
+                if (entry.isIntersecting) entry.target.classList.add('active');
             });
-        }, observerOptions);
+        }, { threshold: 0.1 });
 
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-        // --- Efeito de inclinação (tilt) nos cards de serviço ---
-        document.querySelectorAll('.tilt-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
+        // ==========================
+        // Tilt nos cards de serviço
+        // ==========================
+        document.querySelectorAll('.tilt-wrap').forEach(wrap => {
+            wrap.addEventListener('mousemove', (e) => {
+                const card = wrap.querySelector('.clay-card');
+                const rect = wrap.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
                 const centerX = rect.width / 2;
                 const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -5;
-                const rotateY = ((x - centerX) / centerX) * 5;
-                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+                const rotX = ((y - centerY) / centerY) * -4;
+                const rotY = ((x - centerX) / centerX) * 4;
+                card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
             });
-            card.addEventListener('mouseleave', () => {
+            wrap.addEventListener('mouseleave', () => {
+                const card = wrap.querySelector('.clay-card');
                 card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
             });
         });
