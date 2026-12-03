@@ -261,11 +261,11 @@
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Emoji pensando 3D profissional */
+        /* Container do GIF pensando 3D */
         .think-wrapper {
             position: relative;
-            width: 220px;
-            height: 220px;
+            width: 260px;
+            height: 260px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -288,11 +288,14 @@
             transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .think-emoji {
-            font-size: 110px;
+        .think-gif {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
             z-index: 2;
             position: relative;
-            filter: drop-shadow(0 0 8px rgba(0,255,65,0.2));
+            filter: drop-shadow(0 0 12px rgba(0,255,65,0.25));
+            pointer-events: none;
         }
 
         /* Anéis de pensamento */
@@ -303,9 +306,9 @@
             z-index: 0;
         }
 
-        .ring-1 { width: 140px; height: 140px; animation: spinRing 8s linear infinite; }
-        .ring-2 { width: 180px; height: 180px; animation: spinRing 12s linear infinite reverse; }
-        .ring-3 { width: 220px; height: 220px; animation: spinRing 16s linear infinite; }
+        .ring-1 { width: 160px; height: 160px; animation: spinRing 8s linear infinite; }
+        .ring-2 { width: 200px; height: 200px; animation: spinRing 12s linear infinite reverse; }
+        .ring-3 { width: 240px; height: 240px; animation: spinRing 16s linear infinite; }
 
         @keyframes spinRing {
             from { transform: rotate(0deg); }
@@ -314,7 +317,7 @@
 
         .think-glow {
             position: absolute;
-            inset: -20px;
+            inset: -25px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(0,255,65,0.15) 0%, transparent 70%);
             blur: 40px;
@@ -337,9 +340,8 @@
     <nav class="fixed top-0 w-full z-50 nav-blur">
         <div class="max-w-7xl mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
-                <!-- Logo -->
+                <!-- Logo sem quadrado vazio -->
                 <div class="flex items-center gap-2 clay-btn px-5 py-2 cursor-default select-none" style="user-select:none;">
-                    <div class="w-9 h-9 rounded-2xl" style="box-shadow: inset 4px 4px 8px #000, inset -4px -4px 8px #1a1a1a;"></div>
                     <span class="font-black text-lg tracking-tighter">CODE<span class="pixel-x">X</span></span>
                 </div>
 
@@ -491,14 +493,15 @@
                     </p>
                 </div>
                 <div class="lg:w-1/2 order-1 lg:order-2 flex flex-col items-center justify-center">
-                    <!-- Emoji pensando 3D profissional -->
+                    <!-- GIF pensando 3D profissional -->
                     <div class="think-wrapper">
                         <div class="think-glow"></div>
                         <div class="think-ring ring-1"></div>
                         <div class="think-ring ring-2"></div>
                         <div class="think-ring ring-3"></div>
                         <div class="think-clay">
-                            <div class="think-emoji" id="think-emoji">🤔</div>
+                            <!-- Substitua o src pelo caminho do seu GIF -->
+                            <img src="seu-gif-pensando.gif" alt="Pensando" class="think-gif" id="think-gif">
                         </div>
                     </div>
                 </div>
@@ -635,7 +638,6 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container3d.appendChild(renderer.domElement);
 
-            // Iluminação profissional
             const hemi = new THREE.HemisphereLight(0x002200, 0x000000, 0.5);
             scene.add(hemi);
 
@@ -654,7 +656,6 @@
             rimLight.position.set(0, -3, 3);
             scene.add(rimLight);
 
-            // Materiais
             const clayMat = new THREE.MeshStandardMaterial({
                 color: 0x121212,
                 roughness: 0.92,
@@ -689,26 +690,21 @@
             scene.add(computer);
 
             // === MONITOR ===
-            // Corpo traseiro do monitor
             const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.3, 0.16), clayMat);
             computer.add(monitorBody);
 
-            // Tela emissiva
             const screen = new THREE.Mesh(new THREE.BoxGeometry(1.54, 1.14, 0.02), screenMat);
             screen.position.z = 0.09;
             computer.add(screen);
 
-            // Moldura frontal fina
             const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 0.02), clayMatLight);
             bezel.position.z = 0.08;
             computer.add(bezel);
 
-            // Suporte do monitor (braço)
             const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), clayMat);
             arm.position.y = -0.92;
             computer.add(arm);
 
-            // Junta do braço
             const joint = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), clayMat);
             joint.position.y = -0.92;
             computer.add(joint);
@@ -718,7 +714,6 @@
             base.position.y = -1.27;
             computer.add(base);
 
-            // Anel verde na base
             const ring = new THREE.Mesh(
                 new THREE.TorusGeometry(0.47, 0.015, 12, 40),
                 greenMat
@@ -735,7 +730,6 @@
             const keyboardBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, 0.65), clayMat);
             keyboardGroup.add(keyboardBase);
 
-            // Teclas individuais
             for (let row = 0; row < 4; row++) {
                 for (let col = 0; col < 7; col++) {
                     const key = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.02, 0.08), clayMatLight);
@@ -797,7 +791,6 @@
             scan.position.z = 0.092;
             computer.add(scan);
 
-            // Interação mouse
             let mouseX = 0, mouseY = 0;
             window.addEventListener('mousemove', (e) => {
                 mouseX = (e.clientX / window.innerWidth) - 0.5;
@@ -823,7 +816,6 @@
 
                 screenMat.emissiveIntensity = 0.85 + Math.sin(time * 2) * 0.1;
 
-                // Animação sutil nas teclas
                 keyboardGroup.children.forEach((child, i) => {
                     if (child instanceof THREE.Mesh && child !== keyboardBase) {
                         child.scale.z = 1 + Math.sin(time * 2 + i) * 0.03;
@@ -885,17 +877,17 @@
         });
 
         // ==========================
-        // EMOJI PENSANDO 3D (SOBRE)
+        // GIF PENSANDO 3D (SOBRE)
         // ==========================
-        const thinkEl = document.getElementById('think-emoji');
+        const thinkGif = document.getElementById('think-gif');
         const thinkClay = document.querySelector('.think-clay');
+        const thinkWrapper = document.querySelector('.think-wrapper');
 
-        if (thinkEl && thinkClay) {
+        if (thinkGif && thinkClay && thinkWrapper) {
             let tMouseX = 0, tMouseY = 0;
-            const wrapper = document.querySelector('.think-wrapper');
 
             window.addEventListener('mousemove', (e) => {
-                const rect = wrapper.getBoundingClientRect();
+                const rect = thinkWrapper.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
                 tMouseX = (e.clientX - cx) / (rect.width / 2);
@@ -908,7 +900,7 @@
                 const rotX = tMouseY * 10;
                 const rotY = tMouseX * 10;
 
-                thinkEl.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${floatY}px)`;
+                thinkGif.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${floatY}px)`;
                 thinkClay.style.transform = `perspective(1000px) rotateX(${-rotY * 0.3}deg) rotateY(${rotX * 0.3}deg)`;
                 requestAnimationFrame(animateThink);
             }
