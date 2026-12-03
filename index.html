@@ -95,6 +95,9 @@
             position: relative;
             overflow: hidden;
             outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .clay-btn::before {
@@ -138,6 +141,7 @@
         /* Inputs profissionais */
         .clay-input-wrap {
             position: relative;
+            width: 100%;
         }
 
         .clay-input {
@@ -257,21 +261,65 @@
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Emoji pensando 3D */
-        .think-container {
-            perspective: 1000px;
-            width: 100%;
-            height: 100%;
+        /* Emoji pensando 3D profissional */
+        .think-wrapper {
+            position: relative;
+            width: 220px;
+            height: 220px;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin: 0 auto;
         }
 
-        .think-3d {
-            font-size: 120px;
-            display: inline-block;
+        .think-clay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: var(--clay-bg);
+            box-shadow: 
+                12px 12px 24px var(--clay-dark),
+                -12px -12px 24px var(--clay-light);
+            border: 1px solid rgba(255,255,255,0.05);
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-style: preserve-3d;
+        }
+
+        .think-emoji {
+            font-size: 110px;
+            z-index: 2;
+            position: relative;
+            filter: drop-shadow(0 0 8px rgba(0,255,65,0.2));
+        }
+
+        /* Anéis de pensamento */
+        .think-ring {
+            position: absolute;
+            border: 2px solid rgba(0,255,65,0.15);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .ring-1 { width: 140px; height: 140px; animation: spinRing 8s linear infinite; }
+        .ring-2 { width: 180px; height: 180px; animation: spinRing 12s linear infinite reverse; }
+        .ring-3 { width: 220px; height: 220px; animation: spinRing 16s linear infinite; }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .think-glow {
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,65,0.15) 0%, transparent 70%);
+            blur: 40px;
+            z-index: 0;
+            animation: pulseGreen 4s ease-in-out infinite;
         }
 
         /* Utils */
@@ -437,40 +485,43 @@
         <div class="max-w-7xl mx-auto">
             <div class="clay-card p-8 md:p-16 rounded-[48px] flex flex-col lg:flex-row items-center gap-16 reveal">
                 <div class="lg:w-1/2 order-2 lg:order-1">
-                    <div class="w-64 h-64 rounded-[40px] clay-card mx-auto lg:mx-0 mb-8" style="box-shadow: inset 10px 10px 20px #000, inset -10px -10px 20px #1a1a1a;"></div>
                     <h2 class="text-4xl font-bold mb-6 text-center lg:text-left">Por que a CODEX?</h2>
                     <p class="text-gray-400 leading-relaxed text-center lg:text-left">
                         Unimos tecnologia Matrix com design claymorphico para entregar resultados reais. Seu negócio ganha destaque no Google e na internet com desempenho de sistema.
                     </p>
                 </div>
-                <div class="lg:w-1/2 order-1 lg:order-2">
-                    <!-- Emoji pensando 3D -->
-                    <div class="think-container h-[300px] w-full flex items-center justify-center">
-                        <div class="clay-card p-12 rounded-full relative overflow-hidden" style="box-shadow: inset 10px 10px 20px #000, inset -10px -10px 20px #1a1a1a;">
-                            <div class="think-3d" id="think-emoji">🤔</div>
-                            <div class="absolute inset-0 bg-green-400/10 rounded-full blur-[60px] animate-pulse"></div>
+                <div class="lg:w-1/2 order-1 lg:order-2 flex flex-col items-center justify-center">
+                    <!-- Emoji pensando 3D profissional -->
+                    <div class="think-wrapper">
+                        <div class="think-glow"></div>
+                        <div class="think-ring ring-1"></div>
+                        <div class="think-ring ring-2"></div>
+                        <div class="think-ring ring-3"></div>
+                        <div class="think-clay">
+                            <div class="think-emoji" id="think-emoji">🤔</div>
                         </div>
                     </div>
-                    <div class="mt-12 space-y-6">
-                        <div class="flex items-center gap-5 justify-center lg:justify-start">
-                            <div class="w-12 h-12 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
-                                <span class="text-sm font-bold text-green-400 icon-float">⚡</span>
-                            </div>
-                            <span class="text-gray-300 text-sm font-medium">Entrega pontual e suporte direto</span>
-                        </div>
-                        <div class="flex items-center gap-5 justify-center lg:justify-start">
-                            <div class="w-12 h-12 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
-                                <span class="text-sm font-bold text-green-400 icon-float">🎯</span>
-                            </div>
-                            <span class="text-gray-300 text-sm font-medium">Foco em conversão e ROI</span>
-                        </div>
-                        <div class="flex items-center gap-5 justify-center lg:justify-start">
-                            <div class="w-12 h-12 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
-                                <span class="text-sm font-bold text-green-400 icon-float">🔐</span>
-                            </div>
-                            <span class="text-gray-300 text-sm font-medium">Segurança e desempenho</span>
-                        </div>
+                </div>
+            </div>
+
+            <div class="mt-16 grid md:grid-cols-3 gap-8 text-center">
+                <div class="flex flex-col items-center gap-4">
+                    <div class="w-14 h-14 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
+                        <span class="text-sm font-bold text-green-400 icon-float">⚡</span>
                     </div>
+                    <span class="text-gray-300 text-sm font-medium">Entrega pontual</span>
+                </div>
+                <div class="flex flex-col items-center gap-4">
+                    <div class="w-14 h-14 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
+                        <span class="text-sm font-bold text-green-400 icon-float">🎯</span>
+                    </div>
+                    <span class="text-gray-300 text-sm font-medium">Foco em ROI</span>
+                </div>
+                <div class="flex flex-col items-center gap-4">
+                    <div class="w-14 h-14 rounded-full clay-card flex items-center justify-center" style="box-shadow: inset 6px 6px 12px #000, inset -6px -6px 12px #1a1a1a;">
+                        <span class="text-sm font-bold text-green-400 icon-float">🔐</span>
+                    </div>
+                    <span class="text-gray-300 text-sm font-medium">Segurança total</span>
                 </div>
             </div>
         </div>
@@ -576,28 +627,32 @@
         if (container3d) {
             const scene = new THREE.Scene();
             const aspect = container3d.clientWidth / container3d.clientHeight || 16/9;
-            const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
-            camera.position.set(0, 0.2, 5.2);
+            const camera = new THREE.PerspectiveCamera(35, aspect, 0.1, 100);
+            camera.position.set(0, 0.1, 5.5);
 
             const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
             renderer.setSize(container3d.clientWidth, container3d.clientHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container3d.appendChild(renderer.domElement);
 
-            // Luzes profissionais
-            const hemi = new THREE.HemisphereLight(0x002200, 0x000000, 0.6);
+            // Iluminação profissional
+            const hemi = new THREE.HemisphereLight(0x002200, 0x000000, 0.5);
             scene.add(hemi);
 
-            const ambient = new THREE.AmbientLight(0xffffff, 0.35);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.3);
             scene.add(ambient);
 
-            const light1 = new THREE.PointLight(0x00ff41, 1.5, 20);
-            light1.position.set(3, 3, 5);
-            scene.add(light1);
+            const keyLight = new THREE.PointLight(0x00ff41, 1.8, 20);
+            keyLight.position.set(3, 3, 5);
+            scene.add(keyLight);
 
-            const light2 = new THREE.PointLight(0xffffff, 1.0, 20);
-            light2.position.set(-3, -1, 5);
-            scene.add(light2);
+            const fillLight = new THREE.PointLight(0xffffff, 1.0, 20);
+            fillLight.position.set(-3, -1, 5);
+            scene.add(fillLight);
+
+            const rimLight = new THREE.PointLight(0x00ff41, 0.6, 20);
+            rimLight.position.set(0, -3, 3);
+            scene.add(rimLight);
 
             // Materiais
             const clayMat = new THREE.MeshStandardMaterial({
@@ -617,7 +672,7 @@
             const screenMat = new THREE.MeshStandardMaterial({
                 color: 0x000000,
                 emissive: 0x00ff41,
-                emissiveIntensity: 0.8,
+                emissiveIntensity: 0.85,
                 roughness: 0.2,
                 metalness: 0.1
             });
@@ -625,7 +680,7 @@
             const greenMat = new THREE.MeshStandardMaterial({
                 color: 0x00ff41,
                 emissive: 0x00ff41,
-                emissiveIntensity: 0.6,
+                emissiveIntensity: 0.7,
                 roughness: 0.4,
                 metalness: 0.2
             });
@@ -634,60 +689,60 @@
             scene.add(computer);
 
             // === MONITOR ===
-            // Corpo do monitor
-            const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 0.14), clayMat);
+            // Corpo traseiro do monitor
+            const monitorBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.3, 0.16), clayMat);
             computer.add(monitorBody);
 
-            // Tela (preto com emissivo verde)
-            const screen = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.08, 0.03), screenMat);
-            screen.position.z = 0.085;
+            // Tela emissiva
+            const screen = new THREE.Mesh(new THREE.BoxGeometry(1.54, 1.14, 0.02), screenMat);
+            screen.position.z = 0.09;
             computer.add(screen);
 
-            // Moldura interna da tela (detalhe)
-            const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.12, 0.02), clayMatLight);
-            bezel.position.z = 0.07;
+            // Moldura frontal fina
+            const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 0.02), clayMatLight);
+            bezel.position.z = 0.08;
             computer.add(bezel);
 
-            // === SUPORTE ===
-            const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 12), clayMat);
-            stand.position.y = -0.9;
-            computer.add(stand);
+            // Suporte do monitor (braço)
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), clayMat);
+            arm.position.y = -0.92;
+            computer.add(arm);
 
-            // Junta do suporte
-            const joint = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), clayMat);
-            joint.position.y = -0.9;
+            // Junta do braço
+            const joint = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), clayMat);
+            joint.position.y = -0.92;
             computer.add(joint);
 
             // === BASE ===
-            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.09, 32), clayMat);
-            base.position.y = -1.22;
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 40), clayMat);
+            base.position.y = -1.27;
             computer.add(base);
 
             // Anel verde na base
             const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(0.44, 0.016, 10, 32),
+                new THREE.TorusGeometry(0.47, 0.015, 12, 40),
                 greenMat
             );
             ring.rotation.x = Math.PI / 2;
-            ring.position.y = -1.175;
+            ring.position.y = -1.225;
             computer.add(ring);
 
             // === TECLADO ===
             const keyboardGroup = new THREE.Group();
-            keyboardGroup.position.set(0, -1.55, 1.45);
-            keyboardGroup.rotation.x = -0.35;
+            keyboardGroup.position.set(0, -1.58, 1.5);
+            keyboardGroup.rotation.x = -0.3;
 
-            const keyboardBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.62), clayMat);
+            const keyboardBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, 0.65), clayMat);
             keyboardGroup.add(keyboardBase);
 
-            // Teclas (linhas simplificadas)
+            // Teclas individuais
             for (let row = 0; row < 4; row++) {
                 for (let col = 0; col < 7; col++) {
-                    const key = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.075), clayMatLight);
+                    const key = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.02, 0.08), clayMatLight);
                     key.position.set(
-                        -0.42 + col * 0.145,
-                        0.035,
-                        -0.24 + row * 0.145
+                        -0.44 + col * 0.15,
+                        0.03,
+                        -0.26 + row * 0.15
                     );
                     keyboardGroup.add(key);
                 }
@@ -697,29 +752,29 @@
 
             // === MOUSE ===
             const mouseGroup = new THREE.Group();
-            mouseGroup.position.set(0.65, -1.55, 1.45);
-            mouseGroup.rotation.z = 0.2;
+            mouseGroup.position.set(0.7, -1.58, 1.5);
+            mouseGroup.rotation.z = 0.25;
 
-            const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.38), clayMat);
+            const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.4), clayMat);
             mouseGroup.add(mouseBody);
 
-            const scroll = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.05), greenMat);
-            scroll.position.set(0, 0.075, 0.16);
-            mouseGroup.add(scroll);
+            const scrollWheel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.06), greenMat);
+            scrollWheel.position.set(0, 0.065, 0.17);
+            mouseGroup.add(scrollWheel);
 
             computer.add(mouseGroup);
 
-            // === CABO (linha simples) ===
+            // === CABO ===
             const cablePoints = [];
-            for (let i = 0; i <= 10; i++) {
+            for (let i = 0; i <= 12; i++) {
                 cablePoints.push(new THREE.Vector3(
-                    Math.sin(i) * 0.15,
-                    -1.2 + i * 0.08,
-                    1.6 + i * 0.05
+                    Math.sin(i * 0.8) * 0.12,
+                    -1.27 + i * 0.06,
+                    1.65 + i * 0.04
                 ));
             }
             const cableGeo = new THREE.BufferGeometry().setFromPoints(cablePoints);
-            const cableMat = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
+            const cableMat = new THREE.LineBasicMaterial({ color: 0x000000 });
             const cable = new THREE.Line(cableGeo, cableMat);
             computer.add(cable);
 
@@ -729,17 +784,17 @@
             const cctx = cvs.getContext('2d');
             cctx.fillStyle = 'rgba(0,0,0,0.85)';
             cctx.fillRect(0,0,128,128);
-            cctx.strokeStyle = 'rgba(0,255,65,0.1)';
+            cctx.strokeStyle = 'rgba(0,255,65,0.08)';
             cctx.lineWidth = 2;
             for(let i=0; i<128; i+=6){
                 cctx.beginPath(); cctx.moveTo(0,i); cctx.lineTo(128,i); cctx.stroke();
             }
             const tex = new THREE.CanvasTexture(cvs);
             const scan = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.48, 1.04),
+                new THREE.PlaneGeometry(1.5, 1.1),
                 new THREE.MeshBasicMaterial({ map: tex, transparent: true })
             );
-            scan.position.z = 0.088;
+            scan.position.z = 0.092;
             computer.add(scan);
 
             // Interação mouse
@@ -762,18 +817,16 @@
 
                 const time = Date.now() * 0.001;
 
-                // Rotação automática + reação ao mouse
-                computer.rotation.y += 0.0012 + mouseX * 0.012;
-                computer.rotation.x += 0.0008 + mouseY * 0.012;
-                computer.position.y = Math.sin(time) * 0.04;
+                computer.rotation.y += 0.001 + mouseX * 0.01;
+                computer.rotation.x += 0.0008 + mouseY * 0.01;
+                computer.position.y = Math.sin(time) * 0.03;
 
-                // Pulsação da tela
-                screenMat.emissiveIntensity = 0.8 + Math.sin(time * 2) * 0.15;
+                screenMat.emissiveIntensity = 0.85 + Math.sin(time * 2) * 0.1;
 
-                // Teclas levemente animadas
+                // Animação sutil nas teclas
                 keyboardGroup.children.forEach((child, i) => {
                     if (child instanceof THREE.Mesh && child !== keyboardBase) {
-                        child.scale.z = 1 + Math.sin(time * 3 + i) * 0.05;
+                        child.scale.z = 1 + Math.sin(time * 2 + i) * 0.03;
                     }
                 });
 
@@ -835,12 +888,14 @@
         // EMOJI PENSANDO 3D (SOBRE)
         // ==========================
         const thinkEl = document.getElementById('think-emoji');
-        const thinkContainer = document.querySelector('.think-container');
+        const thinkClay = document.querySelector('.think-clay');
 
-        if (thinkEl && thinkContainer) {
+        if (thinkEl && thinkClay) {
             let tMouseX = 0, tMouseY = 0;
+            const wrapper = document.querySelector('.think-wrapper');
+
             window.addEventListener('mousemove', (e) => {
-                const rect = thinkContainer.getBoundingClientRect();
+                const rect = wrapper.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
                 tMouseX = (e.clientX - cx) / (rect.width / 2);
@@ -848,13 +903,13 @@
             });
 
             function animateThink() {
-                // Flutuação contínua + reação ao mouse
                 const time = Date.now() * 0.0015;
-                const floatY = Math.sin(time) * 12;
-                const rotX = tMouseY * 12;
-                const rotY = tMouseX * 12;
+                const floatY = Math.sin(time) * 10;
+                const rotX = tMouseY * 10;
+                const rotY = tMouseX * 10;
 
                 thinkEl.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${floatY}px)`;
+                thinkClay.style.transform = `perspective(1000px) rotateX(${-rotY * 0.3}deg) rotateY(${rotX * 0.3}deg)`;
                 requestAnimationFrame(animateThink);
             }
             animateThink();
