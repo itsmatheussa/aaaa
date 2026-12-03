@@ -281,11 +281,11 @@
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Container do GIF pensando 3D */
+        /* Container do GIF pensando 3D - 2x maior e só flutua */
         .think-wrapper {
             position: relative;
-            width: 300px;
-            height: 300px;
+            width: 420px;
+            height: 420px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -298,24 +298,35 @@
             border-radius: 50%;
             background: var(--clay-bg);
             box-shadow: 
-                15px 15px 30px var(--clay-dark),
-                -15px -15px 30px var(--clay-light);
+                20px 20px 40px var(--clay-dark),
+                -20px -20px 40px var(--clay-light);
             border: 1px solid rgba(255,255,255,0.05);
             z-index: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: floatClay 5s ease-in-out infinite;
         }
 
         .think-gif {
-            width: 190px;
-            height: 190px;
+            width: 340px;
+            height: 340px;
             object-fit: contain;
             z-index: 2;
             position: relative;
-            filter: drop-shadow(0 0 15px rgba(0,255,65,0.3));
+            filter: drop-shadow(0 0 20px rgba(0,255,65,0.35));
             pointer-events: none;
+            animation: floatGif 4s ease-in-out infinite;
+        }
+
+        @keyframes floatClay {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes floatGif {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
         }
 
         /* Anéis de pensamento */
@@ -326,9 +337,9 @@
             z-index: 0;
         }
 
-        .ring-1 { width: 190px; height: 190px; animation: spinRing 8s linear infinite; }
-        .ring-2 { width: 240px; height: 240px; animation: spinRing 12s linear infinite reverse; }
-        .ring-3 { width: 290px; height: 290px; animation: spinRing 16s linear infinite; }
+        .ring-1 { width: 210px; height: 210px; animation: spinRing 8s linear infinite; }
+        .ring-2 { width: 260px; height: 260px; animation: spinRing 12s linear infinite reverse; }
+        .ring-3 { width: 310px; height: 310px; animation: spinRing 16s linear infinite; }
 
         @keyframes spinRing {
             from { transform: rotate(0deg); }
@@ -337,10 +348,10 @@
 
         .think-glow {
             position: absolute;
-            inset: -30px;
+            inset: -40px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(0,255,65,0.15) 0%, transparent 70%);
-            blur: 50px;
+            blur: 60px;
             z-index: 0;
             animation: pulseGreen 4s ease-in-out infinite;
         }
@@ -517,7 +528,7 @@
                     </p>
                 </div>
                 <div class="lg:w-1/2 order-1 lg:order-2 flex flex-col items-center justify-center">
-                    <!-- GIF pensando 3D profissional -->
+                    <!-- GIF pensando 3D profissional, 2x maior, só flutua -->
                     <div class="think-wrapper">
                         <div class="think-glow"></div>
                         <div class="think-ring ring-1"></div>
@@ -675,6 +686,10 @@
             fillLight.position.set(-3, -1, 5);
             scene.add(fillLight);
 
+            const rimLight = new THREE.PointLight(0x00ff41, 0.6, 20);
+            rimLight.position.set(0, -3, 3);
+            scene.add(rimLight);
+
             const clayMat = new THREE.MeshStandardMaterial({
                 color: 0x121212,
                 roughness: 0.92,
@@ -791,28 +806,94 @@
             const cable = new THREE.Line(cableGeo, cableMat);
             computer.add(cable);
 
+            // === ESTADO ROI ===
+            let currentRoi = 1;
+
+            // === FUNÇÕES TEXTURA DINÂMICA ===
+            function createTextTexture(text, sizeW = 512, sizeH = 256, fontSizePx = 100) {
+                const canvas = document.createElement('canvas');
+                canvas.width = sizeW;
+                canvas.height = sizeH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, sizeW, sizeH);
+                ctx.fillStyle = '#00ff41';
+                ctx.font = `bold ${fontSizePx}px 'Share Tech Mono', monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, sizeW / 2, sizeH / 2);
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                return tex;
+            }
+
+            function createButtonTexture(label) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 200;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, 512, 200);
+                // Fundo do botão
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(40, 40, 432, 120);
+                ctx.strokeStyle = '#00ff41';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(40, 40, 432, 120);
+                // Texto
+                ctx.fillStyle = '#00ff41';
+                ctx.font = 'bold 64px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, 256, 100);
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                return tex;
+            }
+
             // === GRÁFICOS NA TELA ===
             const graphGroup = new THREE.Group();
-            graphGroup.position.z = 0.092; // na frente da tela
-            graphGroup.position.y = -0.35; // centralizado verticalmente na tela
+            graphGroup.position.z = 0.095;
+            graphGroup.position.y = -0.30;
             computer.add(graphGroup);
 
-            const barCount = 7;
+            const barCount = 8;
             for (let i = 0; i < barCount; i++) {
                 const bar = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.14, 0.4, 0.02),
+                    new THREE.BoxGeometry(0.13, 0.5, 0.02),
                     greenMat
                 );
-                bar.position.x = (i - (barCount - 1) / 2) * 0.21;
-                bar.position.y = -0.45; // base
-                bar.scale.set(1, 0.25 + Math.random() * 0.4, 1);
+                bar.position.x = (i - (barCount - 1) / 2) * 0.20;
+                bar.position.y = -0.55;
+                bar.scale.set(1, 0.2 + Math.random() * 0.5, 1);
                 bar.userData = {
-                    baseScale: 0.25 + Math.random() * 0.4,
-                    speed: 0.6 + Math.random() * 0.8,
+                    baseScale: 0.2 + Math.random() * 0.5,
+                    speed: 0.7 + Math.random() * 0.7,
                     offset: Math.random() * Math.PI * 2
                 };
                 graphGroup.add(bar);
             }
+
+            // === TEXTO ROI NA TELA ===
+            const roiTex = createTextTexture(`ROI ${currentRoi}x`, 512, 256, 100);
+            const roiMat = new THREE.MeshBasicMaterial({ map: roiTex, transparent: true });
+            const roiPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.4, 0.7),
+                roiMat
+            );
+            roiPlane.position.z = 0.098;
+            roiPlane.position.y = 0.25;
+            computer.add(roiPlane);
+
+            // === BOTÃO 3D "LIGUE O CODEX" NA TELA ===
+            const btnTex = createButtonTexture('LIGUE O CODEX');
+            const btnMat = new THREE.MeshBasicMaterial({ map: btnTex, transparent: true });
+            const btnPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.2, 0.5),
+                btnMat
+            );
+            btnPlane.position.z = 0.099;
+            btnPlane.position.y = -0.45;
+            computer.add(btnPlane);
 
             // Scanline na tela
             const cvs = document.createElement('canvas');
@@ -825,15 +906,46 @@
             for(let i=0; i<128; i+=6){
                 cctx.beginPath(); cctx.moveTo(0,i); cctx.lineTo(128,i); cctx.stroke();
             }
-            const tex = new THREE.CanvasTexture(cvs);
+            const texScan = new THREE.CanvasTexture(cvs);
             const scan = new THREE.Mesh(
                 new THREE.PlaneGeometry(1.5, 1.1),
-                new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+                new THREE.MeshBasicMaterial({ map: texScan, transparent: true })
             );
-            scan.position.z = 0.094;
+            scan.position.z = 0.096;
             computer.add(scan);
 
-            // Apenas flutuação automática (sem mouse)
+            // Atualizar texto ROI
+            function updateRoiText() {
+                const newTex = createTextTexture(`ROI ${currentRoi}x`, 512, 256, 100);
+                roiMat.map = newTex;
+                roiMat.map.needsUpdate = true;
+                roiMat.needsUpdate = true;
+            }
+
+            // Raycaster para clique no botão 3D
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2();
+
+            function onPointerDown(event) {
+                const rect = container3d.getBoundingClientRect();
+                // Se o clique foi fora do canvas do three, ignora
+                if (event.clientX < rect.left || event.clientX > rect.right ||
+                    event.clientY < rect.top || event.clientY > rect.bottom) return;
+
+                pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointer, camera);
+                const intersects = raycaster.intersectObjects([btnPlane]);
+                if (intersects.length > 0) {
+                    currentRoi = currentRoi === 1 ? 10 : 1;
+                    updateRoiText();
+                }
+            }
+
+            window.addEventListener('pointerdown', onPointerDown);
+
+            // Apenas flutuação (sem mouse)
             function animate3d() {
                 requestAnimationFrame(animate3d);
 
@@ -842,8 +954,8 @@
                 // Flutuação suave para cima e baixo
                 computer.position.y = Math.sin(time * 0.8) * 0.06;
 
-                // Leve inclinação automática (opcional, bem sutil)
-                computer.rotation.z = Math.sin(time * 0.5) * 0.02;
+                // Leve inclinação automática sutil
+                computer.rotation.z = Math.sin(time * 0.5) * 0.015;
 
                 // Pulsação da tela
                 screenMat.emissiveIntensity = 0.85 + Math.sin(time * 2) * 0.1;
@@ -924,31 +1036,17 @@
         });
 
         // ==========================
-        // GIF PENSANDO 3D (SOBRE)
+        // GIF PENSANDO 3D (SOBRE) - 2x MAIOR, SÓ FLUTUA, SEM MOUSE
         // ==========================
         const thinkGif = document.getElementById('think-gif');
         const thinkClay = document.querySelector('.think-clay');
-        const thinkWrapper = document.querySelector('.think-wrapper');
 
-        if (thinkGif && thinkClay && thinkWrapper) {
-            let tMouseX = 0, tMouseY = 0;
-
-            window.addEventListener('mousemove', (e) => {
-                const rect = thinkWrapper.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                tMouseX = (e.clientX - cx) / (rect.width / 2);
-                tMouseY = (e.clientY - cy) / (rect.height / 2);
-            });
-
+        if (thinkGif && thinkClay) {
             function animateThink() {
                 const time = Date.now() * 0.0015;
-                const floatY = Math.sin(time) * 12;
-                const rotX = tMouseY * 10;
-                const rotY = tMouseX * 10;
-
-                thinkGif.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(${floatY}px)`;
-                thinkClay.style.transform = `perspective(1000px) rotateX(${-rotY * 0.3}deg) rotateY(${rotX * 0.3}deg)`;
+                const floatY = Math.sin(time) * 14;
+                thinkGif.style.transform = `translateY(${floatY}px)`;
+                thinkClay.style.transform = `translateY(${floatY * 0.5}px)`;
                 requestAnimationFrame(animateThink);
             }
             animateThink();
